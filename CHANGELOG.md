@@ -13,6 +13,24 @@ templates generate differently, and apply what you want
 
 ## [Unreleased]
 
+### Changed
+
+- `refrakt_cli` exits with status 1 when it refuses to generate, is called
+  with an unknown command, or a build it runs fails. It used to exit with 0
+  in every case, so scripts could not tell a refusal from success (#43).
+
+### Fixed
+
+- The generated `config.gleam` no longer calls `string.byte_size`, which
+  gleam_stdlib now deprecates; new apps built with `--warnings-as-errors`
+  failed.
+
+### Upgrading
+
+- **`config.gleam` (optional):** replace `string.byte_size(key)` with
+  `bit_array.byte_size(<<key:utf8>>)`, and the import of `gleam/string`
+  with `gleam/bit_array`.
+
 ## [0.7.0] - 2026-10-18
 
 Milestone 0.7, "developer experience and shipping": live reload in

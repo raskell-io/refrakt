@@ -5,12 +5,14 @@
 
 import gleam/io
 import gleam/string
+import refrakt_cli/status
 import simplifile
 
 @external(erlang, "refrakt_cli_build_ffi", "run_cmd")
 fn run_cmd(cmd: String) -> String
 
-pub fn setup() {
+/// Returns the exit status: `status.failed` when `npx` is missing.
+pub fn setup() -> Int {
   io.println("Setting up asset pipeline...")
   io.println("")
 
@@ -21,6 +23,7 @@ pub fn setup() {
     False -> {
       io.println("npx not found. Install Node.js for Tailwind CSS support.")
       io.println("Or use the default app.css in priv/static/css/")
+      status.failed
     }
     True -> {
       // Create tailwind config
@@ -56,11 +59,13 @@ module.exports = {
       io.println(
         "  npx tailwindcss -i assets/css/app.css -o priv/static/css/app.css --watch",
       )
+      status.ok
     }
   }
 }
 
-pub fn build() {
+/// Returns the exit status: `status.failed` when Tailwind reports an error.
+pub fn build() -> Int {
   io.println("Building assets...")
   let output =
     run_cmd(
@@ -70,10 +75,12 @@ pub fn build() {
     True -> {
       io.println("Asset build failed:")
       io.println(output)
+      status.failed
     }
     False -> {
       io.println("Assets built successfully.")
       io.println("  priv/static/css/app.css")
+      status.ok
     }
   }
 }

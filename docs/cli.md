@@ -18,6 +18,11 @@ alias refrakt='gleam run -m refrakt_cli --'
 To create your first app, when there is no project to run the CLI from
 yet, see [Installation](installation.md#create-your-first-project).
 
+Commands exit with status 0 when they succeed or have nothing to do, and
+with 1 when they refuse to run, for example `gen resource` without a
+database, or do not know the command. `refrakt diff` has
+[its own statuses](#refrakt-diff-path).
+
 ## Commands
 
 ### `refrakt new <name>`

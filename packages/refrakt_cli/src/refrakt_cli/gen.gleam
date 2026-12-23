@@ -10,6 +10,7 @@ import gleam/string
 import refrakt_cli/format
 import refrakt_cli/manifest
 import refrakt_cli/project
+import refrakt_cli/status
 import refrakt_cli/templates
 import refrakt_cli/types.{
   type DbChoice, type Relation, NoDb, Postgres, Relation, Sqlite,
@@ -75,19 +76,21 @@ pub fn placeholder_test() {
 // gen resource
 // =============================================================================
 
-pub fn resource(name: String, raw_args: List(String)) {
+/// Returns the exit status: `status.failed` when it refuses to generate.
+pub fn resource(name: String, raw_args: List(String)) -> Int {
   case project.detect_db() {
     NoDb -> {
       io.println("No database configured.")
       io.println(
         "gen resource generates a repo and a migration. Create a project with --db postgres or --db sqlite.",
       )
+      status.failed
     }
     db -> resource_with_db(name, raw_args, db)
   }
 }
 
-fn resource_with_db(name: String, raw_args: List(String), db: DbChoice) {
+fn resource_with_db(name: String, raw_args: List(String), db: DbChoice) -> Int {
   let app = project.app_name()
   let parsed = {
     use #(raw_fields, api_mode, belongs_to) <- result.try(resource_args(
@@ -105,10 +108,12 @@ fn resource_with_db(name: String, raw_args: List(String), db: DbChoice) {
     Error(message) -> {
       io.println("Error: " <> message)
       io.println("Nothing was generated.")
+      status.failed
     }
     Ok(#(fields, api_mode, relation)) -> {
       generate_resource(app, name, fields, api_mode, relation, db)
       manifest.record(["resource", name, ..raw_args])
+      status.ok
     }
   }
 }
@@ -572,15 +577,20 @@ pub fn migration(name: String) {
 // gen auth
 // =============================================================================
 
-pub fn auth() {
+/// Returns the exit status: `status.failed` without a database.
+pub fn auth() -> Int {
   case project.detect_db() {
     NoDb -> {
       io.println("No database configured.")
       io.println(
         "gen auth stores users in a database. Create a project with --db postgres or --db sqlite.",
       )
+      status.failed
     }
-    db -> auth_with_db(db)
+    db -> {
+      auth_with_db(db)
+      status.ok
+    }
   }
 }
 

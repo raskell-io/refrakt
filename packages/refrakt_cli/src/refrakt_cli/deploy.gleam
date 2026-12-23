@@ -21,6 +21,7 @@ import refrakt_cli/gen
 import refrakt_cli/manifest
 import refrakt_cli/migrate_cmd
 import refrakt_cli/project
+import refrakt_cli/status
 import refrakt_cli/types.{type DbChoice, NoDb, Postgres, Sqlite}
 import simplifile
 import tom
@@ -36,11 +37,13 @@ pub const erlang_version = "29.1.1"
 /// The port the container listens on.
 const port = "4000"
 
-pub fn run(args: List(String)) {
+/// Returns the exit status: `status.failed` when it refuses to generate.
+pub fn run(args: List(String)) -> Int {
   case parse_args(args, False) {
     Error(message) -> {
       io.println("Error: " <> message)
       io.println("Nothing was generated.")
+      status.failed
     }
     Ok(fly) -> {
       generate(fly)
@@ -51,6 +54,7 @@ pub fn run(args: List(String)) {
           False -> []
         }
       ])
+      status.ok
     }
   }
 }

@@ -8,12 +8,14 @@ import gleam/io
 import gleam/list
 import gleam/string
 import refrakt_cli/project
+import refrakt_cli/status
 import simplifile
 
 @external(erlang, "refrakt_cli_build_ffi", "run_cmd")
 fn run_cmd(cmd: String) -> String
 
-pub fn run() {
+/// Returns the exit status: `status.failed` when the islands do not compile.
+pub fn run() -> Int {
   let app = project.app_name()
   let islands_dir = "src/" <> app <> "/web/islands"
   let output_dir = "priv/static/js/islands"
@@ -25,6 +27,7 @@ pub fn run() {
       io.println(
         "Generate one with: gleam run -m refrakt_cli -- gen island <name>",
       )
+      status.ok
     }
     Ok(files) -> {
       let islands =
@@ -36,6 +39,7 @@ pub fn run() {
       case islands {
         [] -> {
           io.println("No island modules found in " <> islands_dir)
+          status.ok
         }
         _ -> {
           io.println(
@@ -54,6 +58,7 @@ pub fn run() {
             True -> {
               io.println("Build failed:")
               io.println(build_output)
+              status.failed
             }
             False -> {
               // Copy island JS files to priv/static/js/islands/
@@ -86,6 +91,7 @@ pub fn run() {
               })
               io.println("")
               io.println("Done. Islands available at /static/js/islands/")
+              status.ok
             }
           }
         }

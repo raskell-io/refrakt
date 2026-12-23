@@ -166,9 +166,9 @@ fn halt(status: Int) -> a
 
 pub fn config_module(name: String) -> String {
   "import envoy
+import gleam/bit_array
 import gleam/int
 import gleam/result
-import gleam/string
 
 pub type Config {
   Config(
@@ -236,7 +236,7 @@ fn load_secret_key_base(env: Env) -> Result(String, ConfigError) {
     Ok(key), Prod if key == development_secret_key_base ->
       Error(DevelopmentSecretKeyBase)
     Ok(key), _ ->
-      case string.byte_size(key) {
+      case bit_array.byte_size(<<key:utf8>>) {
         bytes if bytes < 64 -> Error(ShortSecretKeyBase(bytes))
         _ -> Ok(key)
       }

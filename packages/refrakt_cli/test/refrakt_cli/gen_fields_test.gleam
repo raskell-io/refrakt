@@ -7,6 +7,7 @@ import gleam/string
 import gleeunit/should
 import refrakt_cli/gen
 import refrakt_cli/new
+import refrakt_cli/temp_dir
 import simplifile
 
 // =============================================================================
@@ -188,6 +189,7 @@ pub fn gen_api_resource_with_optional_fields_test() {
 pub fn gen_resource_with_unknown_type_writes_nothing_test() {
   in_project("opt_bad", "sqlite", fn(app) {
     gen.resource("products", ["name:string", "price:money"])
+    |> should.equal(1)
 
     file_exists("src/" <> app <> "/web/product_handler.gleam")
     |> should.be_false
@@ -199,7 +201,7 @@ pub fn gen_resource_with_unknown_type_writes_nothing_test() {
 
 pub fn gen_resource_with_unknown_option_writes_nothing_test() {
   in_project("opt_flag", "sqlite", fn(app) {
-    gen.resource("products", ["name:string", "--json"])
+    gen.resource("products", ["name:string", "--json"]) |> should.equal(1)
 
     file_exists("src/" <> app <> "/web/product_handler.gleam")
     |> should.be_false
@@ -213,6 +215,7 @@ pub fn gen_resource_with_unknown_option_writes_nothing_test() {
 pub fn gen_belongs_to_missing_parent_writes_nothing_test() {
   in_project("rel_missing", "sqlite", fn(app) {
     gen.resource("comments", ["body:text", "--belongs-to", "posts"])
+    |> should.equal(1)
 
     file_exists("src/" <> app <> "/web/comment_handler.gleam")
     |> should.be_false
@@ -224,8 +227,8 @@ pub fn gen_belongs_to_missing_parent_writes_nothing_test() {
 
 pub fn gen_belongs_to_needs_a_parent_name_test() {
   in_project("rel_flag", "sqlite", fn(app) {
-    gen.resource("posts", ["title:string"])
-    gen.resource("comments", ["body:text", "--belongs-to"])
+    gen.resource("posts", ["title:string"]) |> should.equal(0)
+    gen.resource("comments", ["body:text", "--belongs-to"]) |> should.equal(1)
 
     file_exists("src/" <> app <> "/web/comment_handler.gleam")
     |> should.be_false
@@ -428,18 +431,14 @@ pub fn gen_fixture_is_not_overwritten_test() {
 
 /// Run `f` inside a new project `<name>_app` with the given database.
 fn in_project(name: String, db: String, f: fn(String) -> Nil) -> Nil {
-  let dir = "/tmp/refrakt_test_" <> name
+  use dir <- temp_dir.with(name)
   let app = name <> "_app"
-  let _ = simplifile.delete_all([dir])
-  let assert Ok(_) = simplifile.create_directory_all(dir)
   new.run(dir <> "/" <> app, ["--db", db])
 
   let assert Ok(cwd) = current_directory()
   let assert Ok(_) = set_cwd(dir <> "/" <> app)
   f(app)
   let assert Ok(_) = set_cwd(cwd)
-
-  let _ = simplifile.delete_all([dir])
   Nil
 }
 

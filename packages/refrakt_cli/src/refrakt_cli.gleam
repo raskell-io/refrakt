@@ -16,36 +16,53 @@ import refrakt_cli/migrate_cmd
 import refrakt_cli/new
 import refrakt_cli/routes
 import refrakt_cli/seed
+import refrakt_cli/status
 
-pub fn main() {
-  case argv.load().arguments {
-    ["new", name, ..flags] -> new.run(name, flags)
-    ["gen", "page", name, ..] -> gen.page(name)
+@external(erlang, "refrakt_cli_diff_ffi", "halt")
+fn halt(status: Int) -> Nil
+
+pub fn main() -> Nil {
+  halt(run(argv.load().arguments))
+}
+
+/// Run one command and return its exit status: 0 when it did what was
+/// asked, and for `help` and `version`; non-zero when it refused or was
+/// called wrongly.
+pub fn run(args: List(String)) -> Int {
+  case args {
+    ["new", name, ..flags] -> done(new.run(name, flags))
+    ["gen", "page", name, ..] -> done(gen.page(name))
     ["gen", "resource", name, ..fields] -> gen.resource(name, fields)
-    ["gen", "migration", name, ..] -> gen.migration(name)
+    ["gen", "migration", name, ..] -> done(gen.migration(name))
     ["gen", "auth", ..] -> gen.auth()
-    ["gen", "island", name, ..] -> gen.island(name)
-    ["gen", "live", name, ..] -> gen.live(name)
+    ["gen", "island", name, ..] -> done(gen.island(name))
+    ["gen", "live", name, ..] -> done(gen.live(name))
     ["gen", "deploy", ..flags] -> deploy.run(flags)
     ["routes", ..] -> routes.run()
-    ["diff", ..args] -> diff.main(args)
+    ["diff", ..args] -> diff.run(args)
     ["migrate", ..] -> migrate_cmd.run()
     ["build", ..] -> build.run()
     ["assets", "setup", ..] -> assets.setup()
     ["assets", "build", ..] -> assets.build()
     ["assets", ..] -> assets.setup()
     ["seed", ..] -> seed.run()
-    ["dev", ..] -> dev.run()
-    ["help", ..] | ["--help", ..] | ["-h", ..] -> print_help()
+    ["dev", ..] -> done(dev.run())
+    ["help", ..] | ["--help", ..] | ["-h", ..] -> done(print_help())
     ["version", ..] | ["--version", ..] | ["-v", ..] ->
-      io.println("refrakt_cli 0.7.0")
+      done(io.println("refrakt_cli 0.7.0"))
     [cmd, ..] -> {
       io.println("Unknown command: " <> cmd)
       io.println("")
       print_help()
+      status.failed
     }
-    [] -> print_help()
+    [] -> done(print_help())
   }
+}
+
+/// The status of a command that has no way to refuse.
+fn done(_result: Nil) -> Int {
+  status.ok
 }
 
 fn print_help() {

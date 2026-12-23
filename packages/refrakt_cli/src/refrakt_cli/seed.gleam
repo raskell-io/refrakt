@@ -6,13 +6,15 @@
 import gleam/io
 import refrakt_cli/format
 import refrakt_cli/project
+import refrakt_cli/status
 import refrakt_cli/types.{NoDb, Postgres, Sqlite}
 import simplifile
 
 @external(erlang, "refrakt_cli_build_ffi", "run_cmd")
 fn run_cmd(cmd: String) -> String
 
-pub fn run() {
+/// Returns the exit status: `status.failed` without a database.
+pub fn run() -> Int {
   let app = project.app_name()
   let db = project.detect_db()
   let seed_path = "src/" <> app <> "/seed.gleam"
@@ -21,6 +23,7 @@ pub fn run() {
     NoDb -> {
       io.println("No database configured.")
       io.println("Create a project with --db postgres or --db sqlite.")
+      status.failed
     }
     _ -> {
       // Generate seed module if missing
@@ -39,6 +42,7 @@ pub fn run() {
       io.println("Running seeds...")
       let output = run_cmd("gleam run -m " <> app <> "/seed")
       io.println(output)
+      status.ok
     }
   }
 }
