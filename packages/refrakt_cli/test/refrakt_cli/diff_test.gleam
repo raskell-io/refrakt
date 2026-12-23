@@ -9,6 +9,7 @@ import refrakt_cli/diff
 import refrakt_cli/gen
 import refrakt_cli/manifest
 import refrakt_cli/new
+import refrakt_cli/temp_dir
 import refrakt_cli/types
 import simplifile
 
@@ -20,9 +21,7 @@ import simplifile
 /// --api resource, a page and auth) in a fresh temp directory and run `f`
 /// inside it.
 fn in_generated_app(name: String, f: fn() -> Nil) -> Nil {
-  let dir = "/tmp/refrakt_test_" <> name
-  let _ = simplifile.delete_all([dir])
-  let assert Ok(_) = simplifile.create_directory_all(dir)
+  use dir <- temp_dir.with(name)
   new.run(dir <> "/diff_app", ["--db", "sqlite"])
 
   let assert Ok(cwd) = current_directory()
@@ -36,7 +35,6 @@ fn in_generated_app(name: String, f: fn() -> Nil) -> Nil {
   f()
 
   let assert Ok(_) = set_cwd(cwd)
-  let _ = simplifile.delete_all([dir])
   Nil
 }
 

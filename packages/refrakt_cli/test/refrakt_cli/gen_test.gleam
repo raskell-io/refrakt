@@ -9,6 +9,7 @@ import gleeunit/should
 import refrakt_cli/gen
 import refrakt_cli/new
 import refrakt_cli/project
+import refrakt_cli/temp_dir
 import refrakt_cli/types
 import simplifile
 
@@ -17,12 +18,7 @@ import simplifile
 // =============================================================================
 
 fn in_temp_dir(name: String, f: fn(String) -> Nil) -> Nil {
-  let dir = "/tmp/refrakt_test_" <> name
-  let _ = simplifile.delete_all([dir])
-  let assert Ok(_) = simplifile.create_directory_all(dir)
-  f(dir)
-  let _ = simplifile.delete_all([dir])
-  Nil
+  temp_dir.with(name, f)
 }
 
 fn file_exists(path: String) -> Bool {

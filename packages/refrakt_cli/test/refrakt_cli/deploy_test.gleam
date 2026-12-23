@@ -8,6 +8,7 @@ import refrakt_cli/diff
 import refrakt_cli/gen
 import refrakt_cli/manifest
 import refrakt_cli/new
+import refrakt_cli/temp_dir
 import simplifile
 
 // =============================================================================
@@ -257,18 +258,14 @@ pub fn satisfies_test() {
 
 /// Run `f` inside a new project `<name>_app` created with `flags`.
 fn in_project(name: String, flags: List(String), f: fn(String) -> Nil) -> Nil {
-  let dir = "/tmp/refrakt_test_" <> name
+  use dir <- temp_dir.with(name)
   let app = name <> "_app"
-  let _ = simplifile.delete_all([dir])
-  let assert Ok(_) = simplifile.create_directory_all(dir)
   new.run(dir <> "/" <> app, flags)
 
   let assert Ok(cwd) = current_directory()
   let assert Ok(_) = set_cwd(dir <> "/" <> app)
   f(app)
   let assert Ok(_) = set_cwd(cwd)
-
-  let _ = simplifile.delete_all([dir])
   Nil
 }
 
