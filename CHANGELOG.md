@@ -13,6 +13,12 @@ templates generate differently, and apply what you want
 
 ## [Unreleased]
 
+### Changed
+
+- `refrakt_cli` exits with status 1 when it refuses to generate, is called
+  with an unknown command, or a build it runs fails. It used to exit with 0
+  in every case, so scripts could not tell a refusal from success (#43).
+
 ## [0.7.0] - 2026-10-18
 
 Milestone 0.7, "developer experience and shipping": live reload in

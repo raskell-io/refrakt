@@ -5,15 +5,18 @@ import gleam/io
 import gleam/list
 import gleam/string
 import refrakt_cli/project
+import refrakt_cli/status
 import simplifile
 
-pub fn run() {
+/// Returns the exit status: `status.failed` when there is no router.
+pub fn run() -> Int {
   let app = project.app_name()
   let router_path = "src/" <> app <> "/router.gleam"
 
   case simplifile.read(router_path) {
     Error(_) -> {
       io.println("Could not read " <> router_path)
+      status.failed
     }
     Ok(content) -> {
       let routes = extract_routes(content)
@@ -21,6 +24,7 @@ pub fn run() {
         [] -> io.println("No routes found.")
         _ -> list.each(routes, fn(route) { io.println(route) })
       }
+      status.ok
     }
   }
 }

@@ -188,6 +188,7 @@ pub fn gen_api_resource_with_optional_fields_test() {
 pub fn gen_resource_with_unknown_type_writes_nothing_test() {
   in_project("opt_bad", "sqlite", fn(app) {
     gen.resource("products", ["name:string", "price:money"])
+    |> should.equal(1)
 
     file_exists("src/" <> app <> "/web/product_handler.gleam")
     |> should.be_false
@@ -199,7 +200,7 @@ pub fn gen_resource_with_unknown_type_writes_nothing_test() {
 
 pub fn gen_resource_with_unknown_option_writes_nothing_test() {
   in_project("opt_flag", "sqlite", fn(app) {
-    gen.resource("products", ["name:string", "--json"])
+    gen.resource("products", ["name:string", "--json"]) |> should.equal(1)
 
     file_exists("src/" <> app <> "/web/product_handler.gleam")
     |> should.be_false
@@ -213,6 +214,7 @@ pub fn gen_resource_with_unknown_option_writes_nothing_test() {
 pub fn gen_belongs_to_missing_parent_writes_nothing_test() {
   in_project("rel_missing", "sqlite", fn(app) {
     gen.resource("comments", ["body:text", "--belongs-to", "posts"])
+    |> should.equal(1)
 
     file_exists("src/" <> app <> "/web/comment_handler.gleam")
     |> should.be_false
@@ -224,8 +226,8 @@ pub fn gen_belongs_to_missing_parent_writes_nothing_test() {
 
 pub fn gen_belongs_to_needs_a_parent_name_test() {
   in_project("rel_flag", "sqlite", fn(app) {
-    gen.resource("posts", ["title:string"])
-    gen.resource("comments", ["body:text", "--belongs-to"])
+    gen.resource("posts", ["title:string"]) |> should.equal(0)
+    gen.resource("comments", ["body:text", "--belongs-to"]) |> should.equal(1)
 
     file_exists("src/" <> app <> "/web/comment_handler.gleam")
     |> should.be_false

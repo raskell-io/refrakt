@@ -95,6 +95,15 @@ deps_download() { gleam_hex deps download; }
 
 cli() { gleam_hex run --no-print-progress -m refrakt_cli -- "$@"; }
 
+# Run the CLI where it must refuse: print its output, and fail unless it
+# exits with a non-zero status.
+cli_refuses() {
+  if cli "$@"; then
+    echo "exit status 0, expected a refusal: refrakt_cli $*" >&2
+    return 1
+  fi
+}
+
 # -----------------------------------------------------------------------------
 # Migration checks (#17): multi-statement files and one transaction per
 # migration. Both functions run inside the app directory.
@@ -233,12 +242,12 @@ generate_optional_and_relations() {
   grep -q "comment_list.render(" src/app/web/post_handler.gleam ||
     fail "gen resource comments --belongs-to posts did not patch the post's show handler"
 
-  output="$(cli gen resource widgets 'size:optional(money)')"
+  output="$(cli_refuses gen resource widgets 'size:optional(money)')"
   echo "$output"
   grep -q <<<"$output" "Unknown type" || fail "an unknown field type was not refused"
   [ ! -e src/app/web/widget_handler.gleam ] || fail "an unknown field type wrote files"
 
-  output="$(cli gen resource drafts body:text --belongs-to nopes)"
+  output="$(cli_refuses gen resource drafts body:text --belongs-to nopes)"
   echo "$output"
   grep -q <<<"$output" "there is no nopes resource" ||
     fail "--belongs-to a missing resource was not refused"
@@ -444,7 +453,7 @@ deps_download
 step "Running generators"
 if [ "$db" = none ]; then
   # Resources and auth need a database; the CLI must refuse cleanly.
-  resource_output="$(cli gen resource posts title:string body:text published:bool)"
+  resource_output="$(cli_refuses gen resource posts title:string body:text published:bool)"
   echo "$resource_output"
   grep -q <<<"$resource_output" "No database configured" ||
     fail "gen resource without a database did not refuse"

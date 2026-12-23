@@ -8,13 +8,16 @@ import gleam/io
 import gleam/string
 import refrakt_cli/format
 import refrakt_cli/project
+import refrakt_cli/status
 import refrakt_cli/types.{NoDb, Postgres, Sqlite}
 import simplifile
 
 @external(erlang, "refrakt_cli_build_ffi", "run_cmd")
 fn run_cmd(cmd: String) -> String
 
-pub fn run() {
+/// Returns the exit status: `status.failed` without a database. Having no
+/// migrations yet is not a failure.
+pub fn run() -> Int {
   let app = project.app_name()
   let db = project.detect_db()
   let migrations_dir = "src/" <> app <> "/data/migrations"
@@ -24,6 +27,7 @@ pub fn run() {
     NoDb -> {
       io.println("No database configured.")
       io.println("Create a project with --db postgres or --db sqlite.")
+      status.failed
     }
     _ -> {
       // Check migrations exist
@@ -33,6 +37,7 @@ pub fn run() {
           io.println(
             "Generate a resource first: gleam run -m refrakt_cli -- gen resource ...",
           )
+          status.ok
         }
         Ok(files) -> {
           let sql_files =
@@ -40,7 +45,10 @@ pub fn run() {
             |> list.filter(fn(f) { string.ends_with(f, ".sql") })
 
           case sql_files {
-            [] -> io.println("No migration files found.")
+            [] -> {
+              io.println("No migration files found.")
+              status.ok
+            }
             _ -> {
               // Generate the migrate module if it doesn't exist
               case simplifile.read(migrate_module) {
@@ -62,6 +70,7 @@ pub fn run() {
               io.println("")
               let output = run_cmd("gleam run -m " <> app <> "/migrate")
               io.println(output)
+              status.ok
             }
           }
         }

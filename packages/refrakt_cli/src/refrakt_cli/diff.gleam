@@ -40,14 +40,6 @@ fn unified_diff(
   label_b: String,
 ) -> Result(String, Nil)
 
-@external(erlang, "refrakt_cli_diff_ffi", "halt")
-fn halt(status: Int) -> Nil
-
-/// Entry point for `refrakt diff`: runs and exits with its status.
-pub fn main(args: List(String)) -> Nil {
-  halt(run(args))
-}
-
 type Options {
   Options(stat: Bool, print_manifest: Bool, paths: List(String))
 }
@@ -289,13 +281,19 @@ fn render(
 fn replay(args: List(String)) -> Result(fn() -> Nil, Nil) {
   case args {
     ["page", name] -> Ok(fn() { gen.page(name) })
-    ["resource", name, ..rest] -> Ok(fn() { gen.resource(name, rest) })
-    ["auth"] -> Ok(fn() { gen.auth() })
+    ["resource", name, ..rest] -> Ok(fn() { ignore(gen.resource(name, rest)) })
+    ["auth"] -> Ok(fn() { ignore(gen.auth()) })
     ["island", name] -> Ok(fn() { gen.island(name) })
     ["live", name] -> Ok(fn() { gen.live(name) })
-    ["deploy", ..flags] -> Ok(fn() { deploy.run(flags) })
+    ["deploy", ..flags] -> Ok(fn() { ignore(deploy.run(flags)) })
     _ -> Error(Nil)
   }
+}
+
+/// Only commands that succeeded are in the manifest, so a replay's exit
+/// status says nothing new.
+fn ignore(_status: Int) -> Nil {
+  Nil
 }
 
 // =============================================================================

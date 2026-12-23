@@ -183,7 +183,7 @@ pub fn deploy_keeps_an_existing_health_route_test() {
 
 pub fn deploy_rejects_unknown_options_test() {
   in_project("deploy_flag", [], fn(_app) {
-    deploy.run(["--heroku"])
+    deploy.run(["--heroku"]) |> should.equal(1)
     simplifile.is_file("Dockerfile") |> should.equal(Ok(False))
   })
 }

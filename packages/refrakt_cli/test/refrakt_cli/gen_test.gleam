@@ -236,7 +236,7 @@ pub fn gen_resource_without_db_writes_nothing_test() {
     let assert Ok(cwd) = current_directory()
     let assert Ok(_) = set_cwd(project_dir)
 
-    gen.resource("posts", ["title:string"])
+    gen.resource("posts", ["title:string"]) |> should.equal(1)
 
     file_exists("src/plain_app/web/post_handler.gleam") |> should.be_false
     file_exists("src/plain_app/data/post_repo.gleam") |> should.be_false
@@ -571,7 +571,7 @@ pub fn gen_auth_without_db_generates_nothing_test() {
     let assert Ok(cwd) = current_directory()
     let assert Ok(_) = set_cwd(project_dir)
 
-    gen.auth()
+    gen.auth() |> should.equal(1)
 
     file_exists("src/auth_nodb/data/user_repo.gleam") |> should.be_false
     file_contains("gleam.toml", "argus") |> should.be_false
