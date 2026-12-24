@@ -1,11 +1,10 @@
 <div align="center">
 
-<h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wordmark-dark.svg">
-    <img alt="Refrakt" src="assets/logo-wordmark.svg" width="320">
-  </picture>
-</h1>
+<p align="center">
+  <a href="https://refrakt.raskell.io">
+    <img src=".github/assets/banner.png" alt="Refrakt, a web framework for Gleam: web apps from plain Gleam code you own." width="100%">
+  </a>
+</p>
 
 <p align="center">
   <em>A convention-first web framework for Gleam.</em><br>
